@@ -817,6 +817,34 @@ body.ais-show-fx .ais .pc__pin{display:inline-block}
 @media (max-width:640px){ .ais .ais-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} }
 @media (max-width:1023px){ #site-main .productgrid--sidebar{display:block!important;width:0!important;height:0!important;overflow:visible!important;padding:0!important;margin:0!important} }
 
+/* ---------- merchandising banner (search pop-up) ---------- */
+.mbn{border:2px solid #097b85;border-radius:16px;overflow:hidden;background:#b8e0ea;margin-bottom:22px;box-shadow:4px 6px 0 #097b85}
+.mbn__main{display:grid;grid-template-columns:170px 1fr 300px;align-items:center;gap:26px;padding:24px 28px}
+.mbn__stat{text-align:center;border-right:2px dashed rgba(9,123,133,.35);padding-right:22px}
+.mbn__stat b{display:block;font:900 58px/1 'Gill Sans Nova',Poppins,Chivo,sans-serif;color:#ffd030;-webkit-text-stroke:2px #097b85;paint-order:stroke fill;text-shadow:3px 3px 0 #097b85;letter-spacing:-.01em}
+.ais .mbn__stat b{font-size:58px!important;line-height:1!important;letter-spacing:-.01em!important}
+.ais .mbn__stat span{display:block;margin-top:8px;font-size:12px!important;font-weight:700;letter-spacing:.16em!important;text-transform:uppercase;color:#06606a}
+.mbn__eye{font-size:11px;font-weight:700;letter-spacing:.18em!important;text-transform:uppercase;color:#d6336c;margin-bottom:6px}
+.ais .mbn__h{font:900 30px/1.12 'Gill Sans Nova',Poppins,Chivo,sans-serif;color:#097b85;margin:0 0 8px}
+.mbn__h em{font-style:normal;color:#f081bd}
+.ais .mbn__p{font-size:14px!important;line-height:1.5!important;color:#0b3c41;margin:0 0 14px;max-width:520px}
+.mbn__cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ais .mbn__btn{display:inline-flex;align-items:center;height:42px;padding:0 22px;border-radius:30px;border:3px solid #097b85;background:#fff7ec;box-shadow:3px 4px 0 #097b85;font-size:13px!important;font-weight:700;letter-spacing:.1em!important;text-transform:uppercase;color:#097b85!important;transition:background .2s}
+.ais .mbn__btn:hover{background:#ffd030}
+.ais .mbn__link{font-size:13px!important;font-weight:700;color:#06606a!important;text-decoration:underline!important;text-underline-offset:3px}
+.mbn__imgs{position:relative;height:170px}
+.mbn__card{position:absolute;width:122px;height:150px;border-radius:12px;border:2px solid #097b85;background:#fff;overflow:hidden;box-shadow:3px 4px 0 #097b85}
+.mbn__card img{width:100%;height:100%;object-fit:cover;display:block}
+.ais .mbn__card i{position:absolute;left:6px;top:6px;font-style:normal;background:#d6336c;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px}
+.mbn__card--0{left:0;top:14px;transform:rotate(-6deg)}
+.mbn__card--1{left:88px;top:0;z-index:2}
+.mbn__card--2{left:176px;top:14px;transform:rotate(6deg)}
+.mbn__bar{display:grid;grid-template-columns:repeat(4,1fr);background:#097b85}
+.ais .mbn__bar span{padding:10px 12px;text-align:center;color:#fff7ec;font-size:12.5px!important;font-weight:700;letter-spacing:.04em!important;border-left:1px solid rgba(255,247,236,.25)}
+.mbn__bar span:first-child{border-left:0}
+@media (max-width:1100px){ .mbn__main{grid-template-columns:150px 1fr} .mbn__imgs{display:none} }
+@media (max-width:640px){ .mbn__main{grid-template-columns:1fr;gap:14px;padding:18px} .mbn__stat{border-right:0;padding-right:0;text-align:left;display:flex;align-items:baseline;gap:10px} .ais .mbn__stat b{font-size:40px!important} .ais .mbn__h{font-size:22px} .mbn__bar{grid-template-columns:1fr 1fr} .ais .mbn__bar span:nth-child(3){border-left:0} }
+
 /* ---------- colour swatches ---------- */
 .opts.swatches{flex-flow:row wrap;gap:8px}
 .ais .sw{width:28px!important;height:28px!important;border-radius:50%!important;padding:2px!important;border:1.5px solid transparent!important;background:#fff!important;display:grid!important;place-items:center}
@@ -23213,10 +23241,26 @@ function relatedQ(f, q){
 }
 const VIEWS = {};
 
+/* ---------- merchandising banner (shown at the top of the search pop-up) ---------- */
+const BANNER_PICKS = ['charnos-superfit-lace-150503-strapless','gossard-bra-superboost-7711','goddess-keira-softcup-bra-gd6093'].filter(h => byH[h]);
+const bannerHtml = () => `<div class="mbn" role="region" aria-label="Promotion">
+  <div class="mbn__main">
+    <div class="mbn__stat"><b>30%+</b><span>off every bra</span></div>
+    <div class="mbn__copy">
+      <div class="mbn__eye">Your Bra Store · Outlet prices</div>
+      <h3 class="mbn__h">Premium bras. <em>Never full price.</em></h3>
+      <p class="mbn__p">Anita, Chantelle, Elomi, Freya, Prima Donna and more, in sizes 28A to 56I. When it’s gone in your size, it’s gone.</p>
+      <div class="mbn__cta"><a class="mbn__btn" href="#/collections/shop-all">Shop now</a></div>
+    </div>
+    <div class="mbn__imgs">${BANNER_PICKS.map((h, i) => `<span class="mbn__card mbn__card--${i}"><img src="${imgW(byH[h].img, 300)}" alt=""><i>-${byH[h].off}%</i></span>`).join('')}</div>
+  </div>
+  <div class="mbn__bar"><span>$10 flat rate shipping in Canada</span><span>10-day returns*</span><span>Sizes 28A to 56I</span><span>Panty bundle: 3 for $50</span></div>
+</div>`;
+
 /* ---------- overlay body: app filters + store grid ---------- */
 function renderOverlayBody(){
   const v = VIEWS.ov, list = v.list();
-  $('#ais-sbody').innerHTML = `<div class="ai-wrap">${v.aiHtml()}</div>
+  $('#ais-sbody').innerHTML = `${v.q ? '' : bannerHtml()}<div class="ai-wrap">${v.aiHtml()}</div>
     <div class="results"><aside class="filters" data-v="ov">${v.filtersHtml(list.length)}</aside>
     <div class="ais-main">${v.headHtml(list.length)}<div class="chips">${v.activeHtml()}</div><div class="ais-theme-grid">${v.gridHtml(list)}</div></div></div>`;
 }

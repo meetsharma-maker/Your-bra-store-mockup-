@@ -1,0 +1,9 @@
+{
+  "name": "ybs-ai-search-mockup",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Your Bra Store: AI Search & Filter app mockup (standalone, for client demo)",
+  "scripts": {
+    "build": "node build.js"
+  }
+}

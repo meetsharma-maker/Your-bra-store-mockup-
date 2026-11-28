@@ -824,6 +824,16 @@ body.ais-show-fx .ais .pc__pin{display:inline-block}
 .ais .sw:hover{border-color:#bbb!important}
 .ais .sw--on{border-color:var(--teal)!important;box-shadow:0 0 0 1px var(--teal)!important}
 
+/* ---------- product card additions: sale badge, colour variants, highlight ---------- */
+.productitem__image-container .ais .pc__badge{position:absolute;left:10px;top:10px;z-index:3;background:#d6336c;color:#fff;font-size:12px!important;font-weight:700;padding:3px 9px;border-radius:4px;line-height:1.3!important;letter-spacing:.02em!important}
+.pc-sw{display:flex;align-items:center;gap:6px;margin-top:8px}
+.ais .pc-sw__d{width:22px!important;height:22px!important;border-radius:50%!important;padding:2px!important;border:1.5px solid transparent!important;background:transparent!important;display:grid!important;place-items:center}
+.pc-sw__d i{display:block;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.ais .pc-sw__d:hover{border-color:#5f8a8e!important}
+.ais .pc-sw__d.on{border-color:#097b85!important}
+.ais .pc-sw__more{font-size:12px!important;color:#0b3c41}
+.productitem--title mark{background:#ffd030;color:inherit;padding:0 2px;border-radius:2px}
+
 /* ---------- quick add (instant search cards) ---------- */
 .ais .qa{position:absolute;right:10px;bottom:10px;z-index:4;width:36px!important;height:36px!important;border-radius:50%!important;background:#fff7ec!important;color:#097b85!important;border:2px solid #097b85!important;box-shadow:2px 3px 0 #097b85!important;display:grid!important;place-items:center;transition:transform .15s,background .15s}
 .ais .qa:hover{background:#ffd030!important;transform:scale(1.06)}
@@ -23099,15 +23109,22 @@ Object.assign(ICONS, ICX);
 /* ---------- Your Bra Store's own product card ---------- */
 const hl = (text, terms) => { let s = esc(text); terms.filter(t => t && t.length > 1).forEach(t => { s = s.replace(new RegExp('(' + escRx(esc(t)) + ')', 'ig'), '<mark>$1</mark>'); }); return s; };
 const SWATCH = { Black:'#1b1b1b', Nude:'#e2c19f', White:'#ffffff', Pink:'#f3a6c8', Red:'#c8283c', Blue:'#2f5d9a', Purple:'#7d4f9e', Green:'#3f8f6a', Grey:'#9aa0a6', Print:'conic-gradient(#f3a6c8 0 25%,#1b1b1b 0 50%,#e2c19f 0 75%,#2f5d9a 0)' };
-const card = (p, {pinned = false, hit = null, qa = false} = {}) => `<div class="productgrid--item imagestyle--cropped-medium ${p.cp > p.pr ? 'productitem--sale' : ''} show-actions--mobile" data-product-item style="display:block">
+// colour variants = same model (title before "|") in other colours
+const MODEL_VARIANTS = {};
+P.forEach(p => { if (!p.c) return; const k = p.b + '|' + p.model.toLowerCase(); (MODEL_VARIANTS[k] ||= []).push(p); });
+const variantsOf = p => { const list = p.c ? MODEL_VARIANTS[p.b + '|' + p.model.toLowerCase()] || [] : []; const seen = new Set(), out = []; list.forEach(x => { if (!seen.has(x.c)) { seen.add(x.c); out.push(x); } }); return out; };
+const swatchRow = (p, opts) => { const vs = variantsOf(p); if (vs.length < 2) return ''; const cur = vs.find(x => x.c === p.c) || p, rest = vs.filter(x => x !== cur), show = [cur, ...rest].slice(0, 4);
+  return `<div class="ais"><div class="pc-sw">${show.map(x => `<button class="pc-sw__d ${x.c === p.c ? 'on' : ''}" data-swc="${x.h}" data-opts="${esc(JSON.stringify(opts))}" title="${esc(x.c)}" aria-label="${esc(x.c)}"><i style="background:${SWATCH[x.c] || '#ccc'}"></i></button>`).join('')}${vs.length > 4 ? `<span class="pc-sw__more">+${vs.length - 4}</span>` : ''}</div></div>`; };
+const card = (p, opts = {}) => { const {pinned = false, hit = null, qa = false, terms = []} = opts; return `<div class="productgrid--item imagestyle--cropped-medium ${p.cp > p.pr ? 'productitem--sale' : ''} show-actions--mobile" data-product-item style="display:block">
  <div class="productitem itg_custom_product_card" data-product-item-content data-pdp="${p.h}"><div class="productitem__container">
-  <div class="productitem__image-container" style="position:relative">${pinned ? '<span class="ais"><span class="pc__pin">Pinned</span></span>' : ''}<a class="productitem--image-link" href="${pdp(p.h)}" tabindex="-1" data-product-page-link>
+  <div class="productitem__image-container" style="position:relative">${p.off ? `<span class="ais"><span class="pc__badge">-${p.off}%</span></span>` : ''}${pinned ? '<span class="ais"><span class="pc__pin">Pinned</span></span>' : ''}<a class="productitem--image-link" href="${pdp(p.h)}" tabindex="-1" data-product-page-link>
    <figure class="productitem--image" data-product-item-image><img src="${imgW(p.img, 512)}" alt="${esc(p.t)}" class="productitem--image-primary" loading="lazy"></figure></a>${qa ? `<span class="ais"><button class="qa" data-qa="${p.h}" aria-label="Quick add ${esc(p.t)}" title="Quick add">${ic('plus')}</button></span>` : ''}</div>
-  <div class="productitem--info"><h2 class="productitem--title"><a href="${pdp(p.h)}" data-product-page-link>${esc(p.t)}</a></h2>
+  <div class="productitem--info"><h2 class="productitem--title"><a href="${pdp(p.h)}" data-product-page-link>${terms.length ? hl(p.t, terms) : esc(p.t)}</a></h2>
    <div class="price productitem__price">${p.cp > p.pr ? `<div class="price__compare-at visible" data-price-compare-container><span class="visually-hidden">Original price</span><span class="money price__compare-at--single" data-price-compare>${money(p.cp)}</span></div>` : ''}
     <div class="price__current ${p.cp > p.pr ? 'price__current--on-sale' : ''}" data-price-container><span class="visually-hidden">Current price</span><span class="money" data-price>${money(p.pr)}</span></div></div>
+   ${swatchRow(p, opts)}
    ${hit ? `<div class="ais"><div class="pc__hit">✓ ${hit} in stock</div></div>` : ''}</div>
- </div></div></div>`;
+ </div></div></div>`; };
 
 /* =====================================================================
    RESULTS VIEW — app filters + store product grid (overlay, search page, collections)
@@ -23132,7 +23149,8 @@ class View {
   list(){ const l = this.base.filter(p => this.pass(p)), s = this.sort;
     if (s === 'off') l.sort((a, b) => b.off - a.off || a.pr - b.pr); else if (s === 'pa') l.sort((a, b) => a.pr - b.pr); else if (s === 'pd') l.sort((a, b) => b.pr - a.pr); else if (s === 'new') l.sort((a, b) => b.d.localeCompare(a.d));
     return l; }
-  hit(){ const fl = this.fl; return fl.bands.size === 1 && fl.cups.size === 1 ? [...fl.bands][0] + [...fl.cups][0] : (this.f && this.f.size) || null; }
+  hlTerms(){ if (this.mode !== 'search' || !this.q) return []; const fq = this.f.fixes.length ? fixedQuery(this.q, this.f) : this.q.toLowerCase(); return [...new Set(fq.split(/\s+/).filter(w => w.length > 2 && !STOP.has(w) && !/^\$?\d/.test(w)))]; }
+  hit(){const fl = this.fl; return fl.bands.size === 1 && fl.cups.size === 1 ? [...fl.bands][0] + [...fl.cups][0] : (this.f && this.f.size) || null; }
   filtersHtml(n){
     const fl = this.fl, base = this.base, v = this.id;
     const grp = (k, title, body) => `<details class="fg" data-g="${k}" data-v="${v}" ${this.open[k] ? 'open' : ''}><summary>${title}${ic('chevd')}</summary>${body}</details>`;
@@ -23162,8 +23180,7 @@ class View {
     let h = '';
     if (fq && this.base.length) h += `<p class="dym">Showing results for <b>${esc(fq)}</b> · you typed “${esc(this.q)}”</p>`;
     else if (this.relaxed) h += `<p class="dym">No bra matched every word, so here are the closest matches.</p>`;
-    if (chips.some(([k]) => !k.startsWith('term:'))) h += `<div class="ai-line"><div class="ai-lbl">${ic('spark')}AI understood</div>${chips.map(([k, l]) => `<button class="chip chip--ai" data-drop="${esc(k)}" data-v="${v}" title="Remove">${esc(l)} ${ic('close')}</button>`).join('')}</div>`;
-    const rel = relatedQ(this.f, this.q); if (rel.length) h += `<div class="ai-line"><div class="ai-lbl">${ic('spark')}Try</div>${rel.map(s => `<button class="chip" data-go="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
+    void chips; void v;
     return h;
   }
   activeHtml(){
@@ -23180,9 +23197,9 @@ class View {
       const recs = P.filter(p => isBra(p) && (!hit || p.sz.includes(hit))).sort((a, b) => b.off - a.off).slice(0, 8);
       return `<div class="ais"><div class="empty"><h4>No bras match ${this.mode === 'search' && this.q && !this.base.length ? `“${esc(this.q)}”` : 'these filters'}</h4><p>Stock changes fast at outlet prices. Try a brand, a style, fewer words, or remove a filter.</p>
         <div class="chips">${POPULAR.slice(0, 6).map(s => `<button class="chip" data-go="${esc(s)}">${esc(s)}</button>`).join('')}</div></div><div class="extra-h">${ic('spark')}${hit ? `Biggest discounts in ${hit}` : 'Biggest discounts right now'}</div></div>
-        <div class="productgrid--items products-per-row-4 ais-items">${recs.map(p => card(p, {hit:hit && p.sz.includes(hit) ? hit : null})).join('')}</div>`;
+        <div class="productgrid--items products-per-row-4 ais-items">${recs.map(p => card(p, {hit:hit && p.sz.includes(hit) ? hit : null, qa:true})).join('')}</div>`;
     }
-    return `<div class="productgrid--items products-per-row-4 ais-items">${list.slice(0, this.shown).map(p => card(p, { pinned:this.sort === 'best' && this.pins.includes(p.h), hit:hit && p.sz.includes(hit) ? hit : null, qa:this.id === 'ov' })).join('')}</div>
+    return `<div class="productgrid--items products-per-row-4 ais-items">${list.slice(0, this.shown).map(p => card(p, { pinned:this.sort === 'best' && this.pins.includes(p.h), hit:hit && p.sz.includes(hit) ? hit : null, qa:true, terms:this.hlTerms() })).join('')}</div>
       ${list.length > this.shown ? `<div class="grid-load-more center"><a class="button button--primary load-more_btn" href="#" data-more data-v="${this.id}">Show more (${list.length - this.shown})</a></div>` : ''}`;
   }
 }
@@ -23337,6 +23354,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   const hdrIn = t.closest('.site-header input[name=q], .site-header .live-search-button, .site-header [data-live-search-submit]');
   if (hdrIn) { e.preventDefault(); const hi = $('.site-header input[name=q]'); hi.blur(); return openOverlay(''); }
+  const swc = t.closest('[data-swc]'); if (swc) { e.preventDefault(); e.stopPropagation(); const item = swc.closest('.productgrid--item'); item.outerHTML = card(byH[swc.dataset.swc], JSON.parse(swc.dataset.opts)); return; }
   const qa = t.closest('[data-qa]'); if (qa) { e.preventDefault(); e.stopPropagation(); return qaPicker(qa); }
   const qs = t.closest('[data-qas]'); if (qs) { e.preventDefault(); e.stopPropagation(); quickAdd(qs.dataset.qah, qs.dataset.qas); $$('.qa-pop').forEach(x => x.closest('.ais').remove()); return; }
   if (t.closest('.qa-pop')) { e.preventDefault(); return; }
@@ -23431,7 +23449,6 @@ function initGuide(){
 (() => { const list = [...new Set([...PIN_DEFAULT.map(h => byH[h]), ...P])]; let i = 0; const step = () => { for (let k = 0; k < 12 && i < list.length; k++, i++) { const im = new Image(); im.src = imgW(list[i].img, 120); } if (i < list.length) setTimeout(step, 300); }; setTimeout(step, 1500); })();
 VIEWS.ov = new View('ov'); VIEWS.pg = new View('pg');
 buildOverlay();
-initGuide();
 route();
 
 </script></body></html>

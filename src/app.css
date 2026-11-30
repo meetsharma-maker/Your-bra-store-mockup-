@@ -440,3 +440,6 @@ body.ais-cart-on .cd{transform:none;visibility:visible}
 
 /* "Not returnable" product label (bottom-left of the product photo; never on the same card as Final sale) */
 .productitem__image-container .ais .pc__nr{position:absolute;left:10px;bottom:10px;z-index:3;background:#c8283c;color:#fff;font-size:11px!important;font-weight:800;padding:3px 9px;border-radius:999px;line-height:1.4!important;letter-spacing:.04em!important;text-transform:uppercase}
+
+/* "Pinned" label: shows merchandising rules at work (top-right of the product photo) */
+.productitem__image-container .ais .pc__pin{display:inline-flex!important;align-items:center;gap:4px;position:absolute;left:10px;top:38px;z-index:3;background:#ffd030;color:#3d2d00;font-size:11px!important;font-weight:800;padding:3px 9px;border-radius:999px;line-height:1.4!important;letter-spacing:.04em!important;text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.15)}

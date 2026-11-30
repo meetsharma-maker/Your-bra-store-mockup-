@@ -7,7 +7,7 @@ const CART = [];
 let cartCount = 0;
 function syncCartCount(){
   cartCount = CART.reduce((n, x) => n + x.qty, 0);
-  $$('[data-header-cart-count], .site-header-cart--count, .cart-count').forEach(el => { el.setAttribute('data-header-cart-count', cartCount); el.textContent = cartCount; el.classList.add('visible'); });
+  $$('[data-header-cart-count], .site-header-cart--count, .cart-count').forEach(el => { el.setAttribute('data-header-cart-count', cartCount); el.textContent = ''; el.classList.add('visible'); });
 }
 // quick add uses the first in-stock size (as a store's quick add uses the first available variant)
 function quickAdd(h, size, qty = 1){
@@ -15,34 +15,37 @@ function quickAdd(h, size, qty = 1){
   const s = size || ([...p.sz].sort(sizeSort)[0] || '');
   const line = CART.find(x => x.h === h && x.size === s);
   if (line) line.qty += qty; else CART.push({ h, size:s, qty });
-  syncCartCount(); openCart(h + '|' + s);
+  syncCartCount(); openCart();
 }
-function cartHtml(hl){
-  const sub = CART.reduce((n, x) => n + byH[x.h].pr * x.qty, 0), save = CART.reduce((n, x) => n + Math.max(0, byH[x.h].cp - byH[x.h].pr) * x.qty, 0);
-  return `<div class="cd__head"><h2>Your cart <span>(${cartCount})</span></h2><button class="cd__x" data-cart="close" aria-label="Close cart">${ic('close')}</button></div>
-  ${CART.length ? `<div class="cd__items">${CART.map((x, i) => { const p = byH[x.h]; return `<div class="cd__it ${hl === x.h + '|' + x.size ? 'cd__it--new' : ''}">
-    <img src="${imgW(p.img, 200)}" alt="">
-    <div class="cd__info"><div class="cd__brand">${esc(p.b)}</div><div class="cd__t">${esc(p.t)}</div>
-      <div class="cd__meta">${x.size ? `Size: <b>${esc(x.size)}</b>` : ''}${p.c ? ` · ${esc(p.c)}` : ''}</div>
-      ${isFinal(p) ? '<span class="cd__fs">Final sale</span>' : notRet(p) ? '<span class="cd__fs">Not returnable</span>' : ''}
-      <div class="cd__row"><div class="cd__qty"><button data-cart="dec" data-i="${i}" aria-label="Decrease">−</button><span>${x.qty}</span><button data-cart="inc" data-i="${i}" aria-label="Increase">+</button></div>
-      <div class="cd__pr">${p.cp > p.pr ? `<s>${money(p.cp * x.qty)}</s>` : ''}<b>${money(p.pr * x.qty)}</b></div></div>
-      <button class="cd__rm" data-cart="rm" data-i="${i}">Remove</button></div></div>`; }).join('')}</div>
-  <div class="cd__foot">${save ? `<div class="cd__save">You're saving <b>${money(save)}</b></div>` : ''}<div class="cd__sub"><span>Subtotal</span><b>${money(sub)}</b></div>
-    <p class="cd__note">$10 flat-rate shipping Canada-wide. Taxes calculated at checkout.</p>
-    <button class="cd__btn" data-cart="checkout">Checkout</button><button class="cd__cont" data-cart="close">Continue shopping</button></div>`
-  : `<div class="cd__empty"><p>Your cart is empty.</p><button class="cd__btn" data-cart="close">Continue shopping</button></div>`}`;
+/* cart page: same layout as the live store's cart page (no drawer) */
+function cartPageHtml(){
+  const sub = CART.reduce((n, x) => n + byH[x.h].pr * x.qty, 0);
+  if (!CART.length) return `<div class="cp"><h1 class="cp__h">Your cart</h1><p class="cp__empty">Your cart is currently empty.</p><a class="cp__cont" href="#/">Continue shopping ›</a></div>`;
+  return `<div class="cp">
+    <div class="cp__top"><h1 class="cp__h">Your cart</h1><div class="cp__topsub"><small>Subtotal</small><b>${money(sub)}</b></div><button class="cp__co-sm" data-cart="checkout">${ic('bag')}Check out</button></div>
+    <div class="cp__items">${CART.map((x, i) => { const p = byH[x.h], m = (x.size || '').match(/^([0-9]+)(.+)$/); return `<div class="cp__it">
+      <a href="#/products/${p.h}" class="cp__img"><img src="${imgW(p.img, 200)}" alt=""></a>
+      <div class="cp__info"><a href="#/products/${p.h}" class="cp__t">${esc(p.t)}</a>
+        ${x.size ? `<div class="cp__opt">Size: ${esc(x.size)}</div>${m ? `<div class="cp__opt">Band: ${m[1]}</div><div class="cp__opt">Cup: ${esc(m[2])}</div>` : ''}` : ''}
+        ${isFinal(p) ? '<div class="cp__opt cp__opt--fs">Final sale</div>' : notRet(p) ? '<div class="cp__opt cp__opt--fs">Not returnable</div>' : ''}
+        <div class="cp__price"><span>Price</span>${p.cp > p.pr ? `<s>${money(p.cp)}</s>` : ''}${money(p.pr)}</div></div>
+      <div class="cp__qtyw"><small>Quantity</small><div class="cp__qty"><button data-cart="dec" data-i="${i}" aria-label="Decrease">−</button><span>${x.qty}</span><button data-cart="inc" data-i="${i}" aria-label="Increase">+</button></div></div>
+      <div class="cp__line">${money(p.pr * x.qty)}</div>
+      <button class="cp__rm" data-cart="rm" data-i="${i}" aria-label="Remove">×</button></div>`; }).join('')}</div>
+    <div class="cp__sum"><span>Subtotal</span><span>${money(sub)}</span></div>
+    <p class="cp__note">Taxes and <u>shipping</u> calculated at checkout</p>
+    <button class="cp__co" data-cart="checkout">${ic('bag')}Check out</button>
+    <div class="cp__pay"><button class="cp__pay-shop" data-cart="checkout">shop</button><button class="cp__pay-pp" data-cart="checkout"><i>PayPal</i></button><button class="cp__pay-g" data-cart="checkout">G Pay</button></div>
+    <a class="cp__cont" href="#/">Continue shopping ›</a></div>`;
 }
-function openCart(hl){
-  let d = $('#ais-cart');
-  if (!d) { const w = document.createElement('div'); w.className = 'ais'; w.innerHTML = '<div class="cd-scrim" data-cart="close"></div><aside class="cd" id="ais-cart" role="dialog" aria-label="Cart"></aside>'; document.body.appendChild(w); d = $('#ais-cart'); }
-  d.innerHTML = cartHtml(hl); document.body.classList.add('ais-cart-on');
-}
-function closeCart(){ document.body.classList.remove('ais-cart-on'); }
+function openCartPage(){ setBody('template-cart ais-page'); $('#site-main').innerHTML = `<div class="ais">${cartPageHtml()}</div>`; document.title = 'Your cart — Your Bra Store'; }
+function renderCartPage(){ const m = $('#site-main .cp'); if (m) m.parentElement.innerHTML = cartPageHtml(); }
+function openCart(){ if (location.hash === '#/cart') renderCartPage(); else location.hash = '#/cart'; }
+function closeCart(){}
 // quick add: one tap straight to the cart (no size picker)
 function qaPicker(btn){ quickAdd(btn.dataset.qa); btn.classList.add('qa--done'); setTimeout(() => btn.classList.remove('qa--done'), 900); }
 let LAST_LIST = { label:'Search', hash:'#/search?q=' };
-Object.assign(ICONS, { plus:'<path d="M12 5v14M5 12h14"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', chevd:'<path d="m6 9 6 6 6-6"/>', hash:'<path d="M5 9h14M4 15h14M10 3 8 21M16 3l-2 18"/>' });
+Object.assign(ICONS, { bag:'<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', plus:'<path d="M12 5v14M5 12h14"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', chevd:'<path d="m6 9 6 6 6-6"/>', hash:'<path d="M5 9h14M4 15h14M10 3 8 21M16 3l-2 18"/>' });
 
 /* ---------- sister sizes: band up one + cup down one, band down one + cup up one ---------- */
 const SIS_CUPS = ['AA','A','B','C','D','DD','E','F','FF','G','GG','H','HH','J','JJ','K'];
@@ -361,7 +364,8 @@ function openProduct(h){
 function route(){
   const h = location.hash || '#/';
   closeOverlay(); closeCart();
-  if (h.startsWith('#/products/')) openProduct(h.slice(11).split('?')[0]);
+  if (h.startsWith('#/cart')) openCartPage();
+  else if (h.startsWith('#/products/')) openProduct(h.slice(11).split('?')[0]);
   else if (h.startsWith('#/search')) openSearchPage(decodeURIComponent((h.split('q=')[1] || '').replace(/\+/g, ' ')));
   else if (h.startsWith('#/collections/')) openCollection(h.slice(14).split('?')[0]);
   else openHome();
@@ -405,12 +409,12 @@ document.addEventListener('click', e => {
   }
   const cb = t.closest('[data-cart]');
   if (cb) { e.preventDefault(); const k = cb.dataset.cart, i = +cb.dataset.i;
-    if (k === 'close') return closeCart();
+    if (k === 'close') { location.hash = '#/'; return; }
     if (k === 'checkout') return toast('Checkout is not part of this mockup');
     if (k === 'inc') CART[i].qty = Math.min(9, CART[i].qty + 1);
     if (k === 'dec') { CART[i].qty--; if (CART[i].qty < 1) CART.splice(i, 1); }
     if (k === 'rm') CART.splice(i, 1);
-    syncCartCount(); $('#ais-cart').innerHTML = cartHtml(); return; }
+    syncCartCount(); renderCartPage(); return; }
   if (t.closest('.site-header-cart--button, .site-header-cart')) { e.preventDefault(); return openCart(); }
   const swc = t.closest('[data-swc]'); if (swc) { e.preventDefault(); e.stopPropagation(); swc.closest('.productgrid--item').outerHTML = card(byH[swc.dataset.swc], JSON.parse(swc.dataset.opts)); return; }
   const qa = t.closest('[data-qa]'); if (qa) { e.preventDefault(); e.stopPropagation(); return qaPicker(qa); }
@@ -468,7 +472,7 @@ document.addEventListener('input', e => {
   const fill = $('.fill', g); fill.style.left = fl.min / V.pmax * 100 + '%'; fill.style.right = (100 - fl.max / V.pmax * 100) + '%';
 });
 document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.fg')) { const V = VIEWS[d.dataset.v]; if (V) V.open[d.dataset.g] = d.open; } }, true);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('ais-cart-on')) return closeCart(); if (e.key === 'Escape' && document.body.classList.contains('ais-on') && document.activeElement !== $('#ais-q')) closeOverlay(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('ais-on') && document.activeElement !== $('#ais-q')) closeOverlay(); });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.closest('.site-header') && f.querySelector('input[name=q]')) { if (onSearchPage()) goSearch(f.querySelector('input[name=q]').value); else openOverlay(''); } });
 
 /* header search bar on the search page: type in place with the same suggestions dropdown */

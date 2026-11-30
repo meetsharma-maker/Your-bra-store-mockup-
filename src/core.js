@@ -32,7 +32,7 @@ BRANDS.forEach(b => { const h = b === 'Marie Jo' ? 'marie-jo-bras-on-sale' : b.t
 const colTitle = h => meta(h).t || (COLS[h] && COLS[h].brand ? COLS[h].brand + ' Bra on Sale' : h);
 
 /* ---------- merchandising: pinned products ---------- */
-const PIN_DEFAULT = ['goddess-keira-softcup-bra-gd6093','charnos-superfit-lace-150503-strapless'].filter(h => byH[h]);
+const PIN_DEFAULT = ['chantelle-hedona-minimizer-2031','goddess-keira-softcup-bra-gd6093','gossard-bra-superboost-7711','charnos-superfit-lace-150503-strapless','royce-fearne-comfort-1425-wireless-bra','cake-croissant-24-1016-01-beige'].filter(h => byH[h]);
 const PIN_STYLE = {
   'Plunge':['gossard-bra-superboost-7711','freya-signature-aa400502-plunge-bra'], 'Strapless':['charnos-superfit-lace-150503-strapless','chantelle-hedona-2035-strapless'],
   'Wireless':['goddess-keira-softcup-bra-gd6093','royce-fearne-comfort-1425-wireless-bra'], 'Nursing':['cake-croissant-24-1016-01-beige','cake-mousse-25-1023-52-nursing'],

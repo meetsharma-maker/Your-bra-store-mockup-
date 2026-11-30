@@ -58,7 +58,7 @@ const SWATCH = { Black:'#1b1b1b', Nude:'#e2c19f', White:'#ffffff', Pink:'#f3a6c8
 // Sean's final sale rule: bras $20 and under, anything tagged NR, and all underwear
 const isFinal = p => !isBra(p) || p.pr <= 20 || NR_H.has(p.h);
 // demo: products the store marks as not returnable (shown with a "Not returnable" label)
-const NOT_RET = new Set(['royce-fearne-comfort-1425-wireless-bra','charnos-superfit-lace-150503-strapless','cake-croissant-24-1016-01-beige','goddess-keira-softcup-bra-gd6093']);
+const NOT_RET = new Set(['goddess-keira-softcup-bra-gd6093','charnos-superfit-lace-150503-strapless']);
 const notRet = p => NOT_RET.has(p.h) && !isFinal(p);
 const MODEL_VARIANTS = {};
 P.forEach(p => { if (!p.c) return; const k = p.b + '|' + p.model.toLowerCase(); (MODEL_VARIANTS[k] ||= []).push(p); });
@@ -67,7 +67,7 @@ const swatchRow = (p, opts) => { const vs = variantsOf(p); if (vs.length < 2) re
   return `<div class="ais"><div class="pc-sw">${show.map(x => `<button class="pc-sw__d ${x.c === p.c ? 'on' : ''}" data-swc="${x.h}" data-opts="${esc(JSON.stringify(opts))}" title="${esc(x.c)}" aria-label="${esc(x.c)}"><i style="background:${SWATCH[x.c] || '#ccc'}"></i></button>`).join('')}${vs.length > 4 ? `<span class="pc-sw__more">+${vs.length - 4}</span>` : ''}</div></div>`; };
 const card = (p, opts = {}) => { const {pinned = false, hit = null, qa = false, terms = []} = opts; return `<div class="productgrid--item imagestyle--cropped-medium ${p.cp > p.pr ? 'productitem--sale' : ''} show-actions--mobile" data-product-item style="display:block">
  <div class="productitem itg_custom_product_card" data-product-item-content data-pdp="${p.h}"><div class="productitem__container">
-  <div class="productitem__image-container" style="position:relative">${p.off ? `<span class="ais"><span class="pc__badge">Sale · ${p.off}% off</span></span>` : ''}${notRet(p) ? '<span class="ais"><span class="pc__nr" title="This item cannot be returned">Not returnable</span></span>' : ''}${isFinal(p) ? '<span class="ais"><span class="pc__fs" title="Final sale: no returns">Final sale</span></span>' : ''}${pinned ? '<span class="ais"><span class="pc__pin">📌 Pinned</span></span>' : ''}<a class="productitem--image-link" role="link" tabindex="-1">
+  <div class="productitem__image-container" style="position:relative">${p.off ? `<span class="ais"><span class="pc__badge">Sale · ${p.off}% off</span></span>` : ''}${notRet(p) ? '<span class="ais"><span class="pc__nr" title="This item cannot be returned">Not returnable</span></span>' : ''}${isFinal(p) ? '<span class="ais"><span class="pc__fs" title="Final sale: no returns">Final sale</span></span>' : ''}<a class="productitem--image-link" role="link" tabindex="-1">
    <figure class="productitem--image" data-product-item-image><img src="${imgW(p.img, 512)}" alt="${esc(p.t)}" class="productitem--image-primary" loading="lazy"></figure></a>${qa ? `<span class="ais"><button class="qa" data-qa="${p.h}" aria-label="Quick add ${esc(p.t)}" title="Quick add">${ic('plus')}</button></span>` : ''}</div>
   <div class="productitem--info"><h2 class="productitem--title"><a role="link" tabindex="0">${terms.length ? hl(p.t, terms) : esc(p.t)}</a></h2>
    <div class="price productitem__price">${p.cp > p.pr ? `<div class="price__compare-at visible"><span class="visually-hidden">Original price</span><span class="money price__compare-at--single">${money(p.cp)}</span></div>` : ''}

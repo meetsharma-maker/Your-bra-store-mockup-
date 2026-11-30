@@ -145,6 +145,8 @@ function parse(q){
   s = s.replace(/\s+/g, ' ');
   if (!f.brand) { const br = fuzzyBrand(s.trim()); if (br) { f.brand = br.b; if (br.d) f.fixes.push([br.hit, br.b.toLowerCase()]); s = (' ' + s + ' ').replace(' ' + br.hit + ' ', ' '); } }
   s.split(/[^a-z0-9']+/).forEach(w => {
+    // short style-code prefixes like "GD" or "EL" still search: they match the start of a style number
+    if (w && w.length >= 2 && !/[0-9]/.test(w) && !STOP.has(w) && CODES.some(c => c.startsWith(w))) { f.codePre = f.codePre || []; if (!f.codePre.includes(w)) f.codePre.push(w); return; }
     if (!w || STOP.has(w) || w.length < 3) return;
     if (/\d/.test(w)) { if (CODES.some(c => c.includes(w))) { if (!f.terms.includes(w)) f.terms.push(w); } return; }
     const fixed = fixWord(w);
@@ -168,7 +170,8 @@ function matchF(p, f){
   return true;
 }
 function runQuery(f){
-  const base = P.filter(p => matchF(p, f)); let relaxed = false, res = base;
+  // short style-code prefix ("GD", "EL"): only products whose style number starts with it
+  const base = P.filter(p => matchF(p, f) && (!f.codePre || !f.codePre.length || f.codePre.some(c => p.code.toLowerCase().startsWith(c)))); let relaxed = false, res = base;
   if (f.terms.length) {
     res = base.filter(p => f.terms.every(t => p.hay.includes(t)));
     if (!res.length && f.terms.length > 1) { res = base.filter(p => f.terms.some(t => p.hay.includes(t))); relaxed = res.length > 0; }

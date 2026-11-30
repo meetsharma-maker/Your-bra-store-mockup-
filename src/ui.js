@@ -272,7 +272,8 @@ function openOverlay(q = ''){
   const i = $('#ais-q'); i.value = q; $('[data-act=clear-q]').hidden = !q;
   if (q) VIEWS.ov.setQuery(q); else VIEWS.ov.setDefault();
   renderOverlayBody(); $('#ais-sbody').scrollTop = 0;
-  setTimeout(() => i.focus(), 60);
+  // app setting "Focus the search bar when instant search opens" is OFF: popular + recent searches show only after the shopper clicks the bar
+  $('#ais-sug').hidden = true;
 }
 function closeOverlay(){ document.body.classList.remove('ais-on'); $('#ais-sug').hidden = true; }
 function goSearch(q){ q = (q || '').trim(); pushRecent(q); closeOverlay(); $$('.sug').forEach(s => s.hidden = true); if (document.activeElement) document.activeElement.blur(); location.hash = '#/search?q=' + encodeURIComponent(q); }

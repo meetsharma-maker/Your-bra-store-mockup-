@@ -137,6 +137,8 @@ function parse(q){
   else {
     if ((m = s.match(/\b(?:band\s*(2[89]|[3-5]\d)|(2[89]|[3-5]\d)\s*band)\b/))) { f.band = m[1] || m[2]; cut(m[0]); }
     if ((m = s.match(/(^|\s)(aa|ddd|dd|ff|gg|hh|jj|[a-k])\s*cups?\b/))) { f.cup = m[2].toUpperCase(); cut(m[0]); }
+    // a bare band number on its own ("36") means band 36
+    if (!f.band && (m = s.match(/(^|\s)(28|[3-5][02468])(?=\s|$)/))) { f.band = m[2]; cut(m[0]); }
   }
   for (const [b, bl] of BRAND_KEYS) { const rx = new RegExp('(^|\\s)' + escRx(bl) + '(?=\\s|$)'); if (rx.test(s)) { f.brand = b; cut(rx); break; } }
   for (const [c, l] of COL_SYN) { for (const w of l) { const rx = new RegExp('(^|\\s)' + escRx(w) + '(?=\\s|$)'); if (rx.test(s)) { f.col = c; cut(rx); break; } } if (f.col) break; }
@@ -147,8 +149,9 @@ function parse(q){
   s.split(/[^a-z0-9']+/).forEach(w => {
     // short style-code prefixes like "GD" or "EL" still search: they match the start of a style number
     if (w && w.length >= 2 && !/[0-9]/.test(w) && !STOP.has(w) && CODES.some(c => c.startsWith(w))) { f.codePre = f.codePre || []; if (!f.codePre.includes(w)) f.codePre.push(w); return; }
-    if (!w || STOP.has(w) || w.length < 3) return;
-    if (/\d/.test(w)) { if (CODES.some(c => c.includes(w))) { if (!f.terms.includes(w)) f.terms.push(w); } return; }
+    if (!w || STOP.has(w)) return;
+    if (w.length < 3) { f.unknown = true; return; }
+    if (/\d/.test(w)) { if (CODES.some(c => c.includes(w))) { if (!f.terms.includes(w)) f.terms.push(w); } else f.unknown = true; return; }
     const fixed = fixWord(w);
     const st = STYLE_SYN.find(([, l]) => l.includes(fixed)); if (st) { if (!f.styles.includes(st[0])) f.styles.push(st[0]); if (fixed !== w) f.fixes.push([w, fixed]); return; }
     const co = COLOR_SYN.find(([, l]) => l.includes(fixed)); if (co && !f.color) { f.color = co[0]; if (fixed !== w) f.fixes.push([w, fixed]); return; }
@@ -170,6 +173,9 @@ function matchF(p, f){
   return true;
 }
 function runQuery(f){
+  // a search with nothing usable ("G", "qq") shows no results, never the whole catalogue
+  const known = f.terms.length || (f.codePre && f.codePre.length) || f.brand || f.styles.length || f.col || f.color || f.size || f.band || f.cup || f.min != null || f.max != null || f.minOff != null || f.deals;
+  if (f.unknown && !known) return { res:[], pins:[], relaxed:false };
   // short style-code prefix ("GD", "EL"): only products whose style number starts with it
   const base = P.filter(p => matchF(p, f) && (!f.codePre || !f.codePre.length || f.codePre.some(c => p.code.toLowerCase().startsWith(c)))); let relaxed = false, res = base;
   if (f.terms.length) {

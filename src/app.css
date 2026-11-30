@@ -437,3 +437,6 @@ body.ais-cart-on .cd{transform:none;visibility:visible}
 .cd__empty{padding:40px 22px;text-align:center}
 .ais .cd__empty p{font-size:16px!important;margin-bottom:16px}
 .ais-toast{z-index:10020!important}
+
+/* "Not returnable" product label (bottom-left of the product photo; never on the same card as Final sale) */
+.productitem__image-container .ais .pc__nr{position:absolute;left:10px;bottom:10px;z-index:3;background:#c8283c;color:#fff;font-size:11px!important;font-weight:800;padding:3px 9px;border-radius:999px;line-height:1.4!important;letter-spacing:.04em!important;text-transform:uppercase}

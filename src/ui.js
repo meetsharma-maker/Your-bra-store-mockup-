@@ -24,7 +24,7 @@ function cartHtml(hl){
     <img src="${imgW(p.img, 200)}" alt="">
     <div class="cd__info"><div class="cd__brand">${esc(p.b)}</div><div class="cd__t">${esc(p.t)}</div>
       <div class="cd__meta">${x.size ? `Size: <b>${esc(x.size)}</b>` : ''}${p.c ? ` · ${esc(p.c)}` : ''}</div>
-      ${isFinal(p) ? '<span class="cd__fs">Final sale</span>' : ''}
+      ${isFinal(p) ? '<span class="cd__fs">Final sale</span>' : notRet(p) ? '<span class="cd__fs">Not returnable</span>' : ''}
       <div class="cd__row"><div class="cd__qty"><button data-cart="dec" data-i="${i}" aria-label="Decrease">−</button><span>${x.qty}</span><button data-cart="inc" data-i="${i}" aria-label="Increase">+</button></div>
       <div class="cd__pr">${p.cp > p.pr ? `<s>${money(p.cp * x.qty)}</s>` : ''}<b>${money(p.pr * x.qty)}</b></div></div>
       <button class="cd__rm" data-cart="rm" data-i="${i}">Remove</button></div></div>`; }).join('')}</div>
@@ -57,6 +57,9 @@ const hl = (text, terms) => { let s = esc(text); terms.filter(t => t && t.length
 const SWATCH = { Black:'#1b1b1b', Nude:'#e2c19f', White:'#ffffff', Pink:'#f3a6c8', Red:'#c8283c', Blue:'#2f5d9a', Purple:'#7d4f9e', Green:'#3f8f6a', Grey:'#9aa0a6', Print:'conic-gradient(#f3a6c8 0 25%,#1b1b1b 0 50%,#e2c19f 0 75%,#2f5d9a 0)' };
 // Sean's final sale rule: bras $20 and under, anything tagged NR, and all underwear
 const isFinal = p => !isBra(p) || p.pr <= 20 || NR_H.has(p.h);
+// demo: products the store marks as not returnable (shown with a "Not returnable" label)
+const NOT_RET = new Set(['royce-fearne-comfort-1425-wireless-bra','charnos-superfit-lace-150503-strapless','cake-croissant-24-1016-01-beige','goddess-keira-softcup-bra-gd6093']);
+const notRet = p => NOT_RET.has(p.h) && !isFinal(p);
 const MODEL_VARIANTS = {};
 P.forEach(p => { if (!p.c) return; const k = p.b + '|' + p.model.toLowerCase(); (MODEL_VARIANTS[k] ||= []).push(p); });
 const variantsOf = p => { const list = p.c ? MODEL_VARIANTS[p.b + '|' + p.model.toLowerCase()] || [] : []; const seen = new Set(), out = []; list.forEach(x => { if (!seen.has(x.c)) { seen.add(x.c); out.push(x); } }); return out; };
@@ -64,7 +67,7 @@ const swatchRow = (p, opts) => { const vs = variantsOf(p); if (vs.length < 2) re
   return `<div class="ais"><div class="pc-sw">${show.map(x => `<button class="pc-sw__d ${x.c === p.c ? 'on' : ''}" data-swc="${x.h}" data-opts="${esc(JSON.stringify(opts))}" title="${esc(x.c)}" aria-label="${esc(x.c)}"><i style="background:${SWATCH[x.c] || '#ccc'}"></i></button>`).join('')}${vs.length > 4 ? `<span class="pc-sw__more">+${vs.length - 4}</span>` : ''}</div></div>`; };
 const card = (p, opts = {}) => { const {pinned = false, hit = null, qa = false, terms = []} = opts; return `<div class="productgrid--item imagestyle--cropped-medium ${p.cp > p.pr ? 'productitem--sale' : ''} show-actions--mobile" data-product-item style="display:block">
  <div class="productitem itg_custom_product_card" data-product-item-content data-pdp="${p.h}"><div class="productitem__container">
-  <div class="productitem__image-container" style="position:relative">${p.off ? `<span class="ais"><span class="pc__badge">-${p.off}%</span></span>` : ''}${isFinal(p) ? '<span class="ais"><span class="pc__fs" title="Final sale: no returns">Final sale</span></span>' : ''}${pinned ? '<span class="ais"><span class="pc__pin">Pinned</span></span>' : ''}<a class="productitem--image-link" role="link" tabindex="-1">
+  <div class="productitem__image-container" style="position:relative">${p.off ? `<span class="ais"><span class="pc__badge">Sale · ${p.off}% off</span></span>` : ''}${notRet(p) ? '<span class="ais"><span class="pc__nr" title="This item cannot be returned">Not returnable</span></span>' : ''}${isFinal(p) ? '<span class="ais"><span class="pc__fs" title="Final sale: no returns">Final sale</span></span>' : ''}${pinned ? '<span class="ais"><span class="pc__pin">Pinned</span></span>' : ''}<a class="productitem--image-link" role="link" tabindex="-1">
    <figure class="productitem--image" data-product-item-image><img src="${imgW(p.img, 512)}" alt="${esc(p.t)}" class="productitem--image-primary" loading="lazy"></figure></a>${qa ? `<span class="ais"><button class="qa" data-qa="${p.h}" aria-label="Quick add ${esc(p.t)}" title="Quick add">${ic('plus')}</button></span>` : ''}</div>
   <div class="productitem--info"><h2 class="productitem--title"><a role="link" tabindex="0">${terms.length ? hl(p.t, terms) : esc(p.t)}</a></h2>
    <div class="price productitem__price">${p.cp > p.pr ? `<div class="price__compare-at visible"><span class="visually-hidden">Original price</span><span class="money price__compare-at--single">${money(p.cp)}</span></div>` : ''}
@@ -319,7 +322,7 @@ function openCollection(h){
 function openProduct(h){
   const p = byH[h]; if (!p) { history.replaceState(null, '', '#/'); return openHome(); }
   setBody('template-product ais-page');
-  const sizes = [...p.sz].sort(sizeSort), finalSale = isFinal(p);
+  const sizes = [...p.sz].sort(sizeSort), finalSale = isFinal(p) || notRet(p), fsTxt = isFinal(p) ? 'Final sale' : 'Not returnable';
   const vs = variantsOf(p), imgs = [p.img, p.img2].filter(Boolean);
   const save = p.cp > p.pr ? p.cp - p.pr : 0;
   const tile = (k, val) => val ? `<div class="pdp__tile"><small>${k}</small><b>${esc(val)}</b></div>` : '';
@@ -332,12 +335,12 @@ function openProduct(h){
         <div class="pdp__acc">
           <details><summary>Product Details</summary><ul><li>Brand: ${esc(p.b)}</li><li>Model: ${esc(p.model)}</li>${p.code ? `<li>Style number: ${esc(p.code)}</li>` : ''}${p.st[0] ? `<li>Type: ${esc(p.st.join(', '))}</li>` : ''}${p.c ? `<li>Colour: ${esc(p.c)}</li>` : ''}</ul></details>
           ${sizes.length ? `<details><summary>Size Help</summary><p>This bra uses UK sizing. Only sizes currently in stock are shown.</p></details>` : ''}
-          <details><summary>Shipping &amp; Returns</summary><p>$10 flat-rate shipping Canada-wide. Request a return within 10 days of delivery on eligible items.${finalSale ? ' This item is final sale.' : ''}</p></details>
+          <details><summary>Shipping &amp; Returns</summary><p>$10 flat-rate shipping Canada-wide. Request a return within 10 days of delivery on eligible items.${finalSale ? ` This item is ${fsTxt.toLowerCase()}.` : ''}</p></details>
         </div>
       </div>
       <div class="pdp__card">
         <div class="pdp__head"><div><div class="pdp__brand">${esc(p.b)}</div><h1 class="pdp__t">${esc(p.t)}</h1></div>
-          <div class="pdp__badge ${finalSale ? 'fs' : ''}"><span>${finalSale ? 'Final sale' : 'Returnable'}</span><small>${finalSale ? 'No returns' : '10 day return window'}</small></div></div>
+          <div class="pdp__badge ${finalSale ? 'fs' : ''}"><span>${finalSale ? fsTxt : 'Returnable'}</span><small>${finalSale ? 'No returns' : '10 day return window'}</small></div></div>
         <div class="pdp__price"><b>${money(p.pr)}</b>${p.cp > p.pr ? `<s>${money(p.cp)}</s><span class="pdp__save">You save ${money(save)} (${p.off}%)</span>` : ''}</div>
         <div class="pdp__tiles">${tile('Brand', p.b)}${tile(isBra(p) ? 'Bra type' : 'Type', p.st[0])}${tile('Colour', p.c)}${sizes.length ? tile('Size system', 'UK Sizing') : ''}</div>
         ${vs.length > 1 ? `<div class="pdp__lbl">Colour: ${esc(p.c)}</div><div class="pdp__cols">${vs.map(x => `<a class="pdp__col ${x.h === p.h ? 'on' : ''}" href="#/products/${x.h}" title="${esc(x.c)}"><i style="background:${SWATCH[x.c] || '#ccc'}"></i></a>`).join('')}</div>` : ''}

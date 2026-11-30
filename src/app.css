@@ -446,3 +446,8 @@ a[data-store-href],a[role=link]{cursor:pointer}
 .ais .cp__cont{display:block;text-align:center;margin-top:20px;font-size:16px!important;letter-spacing:.08em;color:#097b85!important}
 .ais .cp__empty{font-size:15px!important;margin:20px 0}
 @media (max-width:700px){.cp{padding:24px 14px 140px}.cp__it{grid-template-columns:64px 1fr 20px;}.cp__qtyw{grid-column:2}.cp__line{grid-column:2}.cp__rm{grid-row:1;grid-column:3}.cp__top{flex-wrap:wrap}}
+
+/* add to cart feedback: the + turns into a tick and the cart icon bounces (no redirect) */
+.ais .qa.qa--done{font-size:16px!important;font-weight:800!important}
+.site-header-cart--button.ais-bump{animation:aisBump .5s ease}
+@keyframes aisBump{0%,100%{transform:scale(1)}40%{transform:scale(1.25)}70%{transform:scale(.95)}}

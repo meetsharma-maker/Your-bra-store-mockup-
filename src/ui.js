@@ -15,7 +15,8 @@ function quickAdd(h, size, qty = 1){
   const s = size || ([...p.sz].sort(sizeSort)[0] || '');
   const line = CART.find(x => x.h === h && x.size === s);
   if (line) line.qty += qty; else CART.push({ h, size:s, qty });
-  syncCartCount(); openCart();
+  // add without leaving the page: the cart icon count updates, and the cart page lists everything added
+  syncCartCount(); if (location.hash === '#/cart') renderCartPage(); bumpCart(); toast(`Added to cart · ${cartCount} item${cartCount === 1 ? '' : 's'} in your cart`);
 }
 /* cart page: same layout as the live store's cart page (no drawer) */
 function cartPageHtml(){
@@ -43,7 +44,9 @@ function renderCartPage(){ const m = $('#site-main .cp'); if (m) m.parentElement
 function openCart(){ if (location.hash === '#/cart') renderCartPage(); else location.hash = '#/cart'; }
 function closeCart(){}
 // quick add: one tap straight to the cart (no size picker)
-function qaPicker(btn){ quickAdd(btn.dataset.qa); btn.classList.add('qa--done'); setTimeout(() => btn.classList.remove('qa--done'), 900); }
+function qaPicker(btn){ quickAdd(btn.dataset.qa); btn.classList.add('qa--done'); btn.innerHTML = '✓'; setTimeout(() => { btn.classList.remove('qa--done'); btn.innerHTML = ic('plus'); }, 1100); }
+// cart icon gives a short bounce so the shopper sees the item went in
+function bumpCart(){ $$('.site-header-cart--button').forEach(b => { b.classList.remove('ais-bump'); void b.offsetWidth; b.classList.add('ais-bump'); }); }
 let LAST_LIST = { label:'Search', hash:'#/search?q=' };
 Object.assign(ICONS, { bag:'<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', plus:'<path d="M12 5v14M5 12h14"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', chevd:'<path d="m6 9 6 6 6-6"/>', hash:'<path d="M5 9h14M4 15h14M10 3 8 21M16 3l-2 18"/>' });
 
